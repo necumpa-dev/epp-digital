@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Guía EPP Digital — Procesos de Distribución</title>
+<style>
+  :root {
+    --orange: #f97316;
+    --orange-light: #fff7ed;
+    --dark: #1e293b;
+    --gray: #64748b;
+    --light: #f8fafc;
+    --border: #e2e8f0;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --purple: #8b5cf6;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--light); color: var(--dark); line-height: 1.7; }
+
+  /* ── NAV ── */
+  nav { background: var(--dark); color: #fff; padding: 0 2rem; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  nav .logo { font-size: 1.4rem; font-weight: 800; color: var(--orange); padding: 1rem 0; white-space: nowrap; }
+  nav ul { display: flex; gap: 0; list-style: none; overflow-x: auto; flex: 1; }
+  nav ul li a { display: block; padding: .8rem 1rem; color: #cbd5e1; font-size: .82rem; text-decoration: none; white-space: nowrap; border-bottom: 3px solid transparent; transition: .2s; }
+  nav ul li a:hover { color: #fff; border-bottom-color: var(--orange); }
+
+  /* ── HERO ── */
+  .hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #7c2d12 100%); color: #fff; padding: 5rem 2rem 4rem; text-align: center; }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; line-height: 1.1; }
+  .hero h1 span { color: var(--orange); }
+  .hero p { font-size: 1.2rem; color: #94a3b8; max-width: 600px; margin: 1rem auto 2rem; }
+  .hero .badges { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+  .badge { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 2rem; padding: .3rem .9rem; font-size: .8rem; font-weight: 600; }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap { background: #fff; border-bottom: 1px solid var(--border); padding: .8rem 2rem; display: flex; align-items: center; gap: 1rem; }
+  .progress-bar-wrap span { font-size: .85rem; color: var(--gray); white-space: nowrap; }
+  .progress-bar { flex: 1; height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--orange), #fb923c); border-radius: 99px; transition: width .4s; width: 0%; }
+  #progress-count { font-weight: 700; color: var(--orange); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+  section { margin-bottom: 4rem; }
+  h2 { font-size: 1.7rem; font-weight: 800; color: var(--dark); margin-bottom: 1rem; display: flex; align-items: center; gap: .6rem; }
+  h2 .num { background: var(--orange); color: #fff; width: 2rem; height: 2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  h3 { font-size: 1.1rem; font-weight: 700; margin: 1.5rem 0 .5rem; color: var(--dark); }
+  p { margin-bottom: .8rem; color: #334155; }
+
+  /* ── CARDS ── */
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .card.tool { border-top: 4px solid var(--orange); }
+  .card.tool .tool-icon { font-size: 2.5rem; margin-bottom: .5rem; }
+  .card.tool h4 { font-size: 1rem; font-weight: 700; margin-bottom: .3rem; }
+  .card.tool .analogy { font-size: .83rem; color: var(--gray); font-style: italic; border-top: 1px solid var(--border); margin-top: .7rem; padding-top: .7rem; }
+
+  /* ── RESTAURANT ANALOGY ── */
+  .restaurant { background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 2px solid #fed7aa; border-radius: 16px; padding: 1.5rem; margin: 1.5rem 0; }
+  .restaurant h3 { color: #c2410c; margin-top: 0; }
+  .restaurant table { width: 100%; border-collapse: collapse; margin-top: .8rem; font-size: .9rem; }
+  .restaurant th { background: #ea580c; color: #fff; padding: .5rem .8rem; text-align: left; }
+  .restaurant td { padding: .5rem .8rem; border-bottom: 1px solid #fed7aa; }
+  .restaurant tr:last-child td { border: none; }
+  .restaurant tr:nth-child(even) td { background: rgba(251,146,60,.15); }
+
+  /* ── CODE BLOCKS ── */
+  .code-wrap { position: relative; margin: .8rem 0; }
+  .code-wrap pre { background: #0f172a; color: #e2e8f0; padding: 1.1rem 1rem 1.1rem 1.2rem; border-radius: 10px; font-size: .85rem; font-family: 'Cascadia Code','Fira Code',monospace; overflow-x: auto; line-height: 1.6; }
+  .code-wrap pre .comment { color: #64748b; }
+  .code-wrap pre .cmd { color: #4ade80; }
+  .code-wrap pre .flag { color: #fb923c; }
+  .copy-btn { position: absolute; top: .5rem; right: .5rem; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); color: #fff; padding: .3rem .7rem; border-radius: 6px; font-size: .75rem; cursor: pointer; transition: .2s; }
+  .copy-btn:hover { background: rgba(255,255,255,.25); }
+  .copy-btn.copied { background: #22c55e; border-color: #22c55e; }
+
+  /* ── STEPS ── */
+  .steps { counter-reset: step; }
+  .step { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+  .step-num { background: var(--orange); color: #fff; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; margin-top: .15rem; }
+  .step-body { flex: 1; }
+  .step-body h4 { font-size: 1rem; font-weight: 700; margin-bottom: .4rem; }
+
+  /* ── CHECKBOXES ── */
+  .checklist { list-style: none; }
+  .checklist li { display: flex; align-items: flex-start; gap: .7rem; padding: .55rem .8rem; border-radius: 8px; cursor: pointer; transition: background .15s; margin-bottom: .2rem; }
+  .checklist li:hover { background: var(--orange-light); }
+  .checklist li input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--orange); flex-shrink: 0; margin-top: .15rem; cursor: pointer; }
+  .checklist li label { cursor: pointer; font-size: .95rem; }
+  .checklist li.done label { text-decoration: line-through; color: var(--gray); }
+
+  /* ── CALLOUTS ── */
+  .callout { display: flex; gap: .8rem; padding: 1rem 1.2rem; border-radius: 10px; margin: 1rem 0; font-size: .92rem; }
+  .callout.tip { background: #f0fdf4; border-left: 4px solid var(--green); }
+  .callout.warn { background: #fffbeb; border-left: 4px solid #f59e0b; }
+  .callout.info { background: #eff6ff; border-left: 4px solid var(--blue); }
+  .callout.danger { background: #fef2f2; border-left: 4px solid var(--red); }
+  .callout .icon { font-size: 1.2rem; flex-shrink: 0; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table.std { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  table.std th { background: var(--dark); color: #fff; padding: .6rem 1rem; text-align: left; }
+  table.std td { padding: .55rem 1rem; border-bottom: 1px solid var(--border); }
+  table.std tr:nth-child(even) td { background: #f8fafc; }
+
+  /* ── COST TABLE ── */
+  .cost-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 1rem; margin: 1rem 0; }
+  .cost-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; text-align: center; }
+  .cost-card .price { font-size: 1.8rem; font-weight: 900; color: var(--orange); }
+  .cost-card .label { font-size: .8rem; color: var(--gray); margin-top: .2rem; }
+  .cost-card.free .price { color: var(--green); }
+  .cost-card.paid .price { color: var(--blue); }
+
+  /* ── ROLE MANUAL ── */
+  .role-card { background: #fff; border-radius: 14px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 1.5rem; }
+  .role-header { background: var(--dark); color: #fff; padding: 1rem 1.5rem; display: flex; align-items: center; gap: .8rem; }
+  .role-header .role-icon { font-size: 2rem; }
+  .role-header h3 { font-size: 1.1rem; font-weight: 700; margin: 0; }
+  .role-body { padding: 1.2rem 1.5rem; }
+  .role-body ul { padding-left: 1.2rem; }
+  .role-body ul li { margin-bottom: .4rem; font-size: .95rem; }
+
+  /* ── FOOTER ── */
+  footer { background: var(--dark); color: #94a3b8; text-align: center; padding: 2rem; font-size: .85rem; margin-top: 4rem; }
+  footer strong { color: var(--orange); }
+
+  @media (max-width: 640px) {
+    nav ul { display: none; }
+    .hero { padding: 3rem 1.5rem; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">🪖 EPP Digital</div>
+  <ul>
+    <li><a href="#herramientas">Herramientas</a></li>
+    <li><a href="#instalacion">Instalación</a></li>
+    <li><a href="#base-datos">Base de datos</a></li>
+    <li><a href="#desarrollo">Desarrollo</a></li>
+    <li><a href="#despliegue">Despliegue</a></li>
+    <li><a href="#uso">Uso de la app</a></li>
+    <li><a href="#excel">Importar Excel</a></li>
+    <li><a href="#manual">Manual almacenero</a></li>
+    <li><a href="#costos">Costos</a></li>
+  </ul>
+</nav>
+
+<!-- PROGRESS -->
+<div class="progress-bar-wrap">
+  <span>Tu progreso:</span>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <span><span id="progress-count">0</span> / <span id="progress-total">0</span> completados</span>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Guía Completa<br><span>EPP Digital</span></h1>
+  <p>Curso de Procesos de Distribución — construye, despliega y usa tu propia app de gestión de Equipos de Protección Personal.</p>
+  <div class="badges">
+    <span class="badge">⚛️ React + TypeScript</span>
+    <span class="badge">🗄️ Supabase</span>
+    <span class="badge">▲ Vercel</span>
+    <span class="badge">🤖 Claude Code</span>
+    <span class="badge">📱 PWA</span>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 1 — QUÉ ES CADA HERRAMIENTA
+═══════════════════════════════════════════════ -->
+<section id="herramientas">
+  <h2><span class="num">1</span> Las herramientas que vamos a usar</h2>
+
+  <div class="restaurant">
+    <h3>🍽️ La analogía del restaurante</h3>
+    <p>Imagina que estás montando un restaurante de comida rápida. Cada herramienta digital tiene su equivalente en el mundo físico:</p>
+    <table>
+      <tr><th>Herramienta digital</th><th>Equivalente en el restaurante</th><th>¿Para qué sirve?</th></tr>
+      <tr><td>💻 <strong>VS Code</strong></td><td>La cocina</td><td>Donde escribes y editas el código de tu app</td></tr>
+      <tr><td>🤖 <strong>Claude Code</strong></td><td>Chef estrella Michelin</td><td>IA que construye la app por ti en segundos</td></tr>
+      <tr><td>🟢 <strong>Node.js</strong></td><td>Los fogones (infraestructura)</td><td>Motor que ejecuta JavaScript en tu computadora</td></tr>
+      <tr><td>⚛️ <strong>React</strong></td><td>La carta del menú (lo que ve el cliente)</td><td>Librería para construir la interfaz visual</td></tr>
+      <tr><td>🗄️ <strong>Supabase</strong></td><td>El almacén de ingredientes + caja registradora</td><td>Base de datos PostgreSQL + autenticación de usuarios</td></tr>
+      <tr><td>▲ <strong>Vercel</strong></td><td>El local físico donde está el restaurante</td><td>Plataforma donde vive y funciona tu app en internet</td></tr>
+      <tr><td>🐙 <strong>GitHub</strong></td><td>El libro de recetas guardado en la nube</td><td>Guarda el código con historial de cambios</td></tr>
+    </table>
+  </div>
+
+  <div class="card-grid">
+    <div class="card tool">
+      <div class="tool-icon">💻</div>
+      <h4>VS Code</h4>
+      <p style="font-size:.9rem">Editor de código gratuito de Microsoft. Tiene colores inteligentes, autocompletado y terminal integrada.</p>
+      <div class="analogy">🍽️ La cocina del chef: donde preparas todo antes de servir</div>
+    </div>
+    <div class="card tool">
+      <div class="tool-icon">🤖</div>
+      <h4>Claude Code (IA)</h4>
+      <p style="font-size:.9rem">Inteligencia Artificial de Anthropic que entiende lenguaje natural y escribe código profesional por ti.</p>
+      <div class="analogy">👨‍🍳 El chef estrella: le dices "quiero una pizza" y él la cocina perfecta</div>
+    </div>
+    <div class="card tool">
+      <div class="tool-icon">🟢</div>
+      <h4>Node.js + npm</h4>
+      <p style="font-size:.9rem">Entorno de ejecución de JavaScript. npm es el gestor de "ingredientes" (paquetes/librerías).</p>
+      <div class="analogy">🔥 Los fogones: la infraestructura sin la que nada funciona</div>
+    </div>
+    <div class="card tool">
+      <div class="tool-icon">⚛️</div>
+      <h4>React + TypeScript</h4>
+      <p style="font-size:.9rem">React construye interfaces visuales. TypeScript agrega tipos para evitar errores antes de que ocurran.</p>
+      <div class="analogy">📋 La carta y los uniformes: lo que el cliente ve y toca</div>
+    </div>
+    <div class="card tool">
+      <div class="tool-icon">🗄️</div>
+      <h4>Supabase</h4>
+      <p style="font-size:.9rem">Base de datos PostgreSQL en la nube con autenticación, API automática y almacenamiento de archivos. Todo gratis.</p>
+      <div class="analogy">🏪 Almacén + caja: guarda datos y controla quién puede entrar</div>
+    </div>
+    <div class="card tool">
+      <div class="tool-icon">▲</div>
+      <h4>Vercel</h4>
+      <p style="font-size:.9rem">Plataforma de despliegue. Con un comando, tu app aparece en una URL pública y funciona en todo el mundo.</p>
+      <div class="analogy">🏢 El local físico: donde los clientes llegan a comer</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 2 — POR QUÉ CREAMOS USUARIOS
+═══════════════════════════════════════════════ -->
+<section id="cuentas">
+  <h2><span class="num">2</span> Por qué creamos una cuenta en cada servicio</h2>
+
+  <div class="callout info">
+    <span class="icon">💡</span>
+    <div>Todos los servicios que usamos tienen <strong>plan gratuito más que suficiente</strong> para proyectos educativos y pequeñas empresas. No necesitas tarjeta de crédito para empezar.</div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>🐙 GitHub</h4>
+      <p style="font-size:.9rem"><strong>¿Por qué?</strong> Para guardar el código en la nube y poder colaborar en equipo. Es el "Google Drive del código".</p>
+      <p style="font-size:.9rem"><strong>Plan gratis:</strong> repositorios ilimitados, colaboradores, historial de versiones.</p>
+    </div>
+    <div class="card">
+      <h4>🗄️ Supabase</h4>
+      <p style="font-size:.9rem"><strong>¿Por qué?</strong> Para tener una base de datos PostgreSQL, login de usuarios y API sin pagar ni configurar servidores.</p>
+      <p style="font-size:.9rem"><strong>Plan gratis:</strong> 500 MB de DB, 50 000 usuarios auth, 5 GB de almacenamiento.</p>
+    </div>
+    <div class="card">
+      <h4>▲ Vercel</h4>
+      <p style="font-size:.9rem"><strong>¿Por qué?</strong> Para publicar la app en internet con HTTPS, dominio y despliegue automático. Un solo comando.</p>
+      <p style="font-size:.9rem"><strong>Plan gratis:</strong> proyectos ilimitados, 100 GB de ancho de banda/mes, dominios personalizados.</p>
+    </div>
+    <div class="card">
+      <h4>🤖 Claude.ai</h4>
+      <p style="font-size:.9rem"><strong>¿Por qué?</strong> Para usar Claude Code CLI que construye el código por nosotros en lenguaje natural.</p>
+      <p style="font-size:.9rem"><strong>Plan Pro:</strong> $20/mes — incluye Claude Code con proyectos ilimitados.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 3 — INSTALACIÓN
+═══════════════════════════════════════════════ -->
+<section id="instalacion">
+  <h2><span class="num">3</span> Instalación paso a paso</h2>
+
+  <ul class="checklist" id="checklist-install">
+    <li><input type="checkbox" id="c1"><label for="c1">Descargar e instalar <strong>VS Code</strong> desde code.visualstudio.com</label></li>
+    <li><input type="checkbox" id="c2"><label for="c2">Descargar e instalar <strong>Node.js LTS</strong> (v20+) desde nodejs.org</label></li>
+    <li><input type="checkbox" id="c3"><label for="c3">Crear cuenta en <strong>GitHub</strong> (github.com)</label></li>
+    <li><input type="checkbox" id="c4"><label for="c4">Crear cuenta en <strong>Supabase</strong> (supabase.com)</label></li>
+    <li><input type="checkbox" id="c5"><label for="c5">Crear cuenta en <strong>Vercel</strong> (vercel.com)</label></li>
+    <li><input type="checkbox" id="c6"><label for="c6">Instalar Claude Code CLI</label></li>
+    <li><input type="checkbox" id="c7"><label for="c7">Verificar instalaciones con los comandos de abajo</label></li>
+  </ul>
+
+  <h3>Instalar Claude Code CLI</h3>
+  <div class="code-wrap">
+    <pre><span class="comment"># Instalar globalmente via npm</span>
+<span class="cmd">npm install -g @anthropic-ai/claude-code</span>
+
+<span class="comment"># Iniciar sesión (abre el navegador)</span>
+<span class="cmd">claude</span></pre>
+    <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+  </div>
+
+  <h3>Verificar todas las instalaciones</h3>
+  <div class="code-wrap">
+    <pre><span class="comment"># Debe mostrar v20.x.x o superior</span>
+<span class="cmd">node --version</span>
+
+<span class="comment"># Debe mostrar 10.x.x o superior</span>
+<span class="cmd">npm --version</span>
+
+<span class="comment"># Debe mostrar la versión de Claude Code</span>
+<span class="cmd">claude --version</span>
+
+<span class="comment"># Instalar Vercel CLI</span>
+<span class="cmd">npm install -g vercel</span>
+<span class="cmd">vercel --version</span></pre>
+    <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 4 — CREAR EL PROYECTO
+═══════════════════════════════════════════════ -->
+<section id="proyecto">
+  <h2><span class="num">4</span> Crear el proyecto con Claude Code</h2>
+
+  <div class="callout tip">
+    <span class="icon">✨</span>
+    <div>Claude Code entiende lenguaje natural. No necesitas saber programar — solo describir lo que quieres construir.</div>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>Crear la carpeta y abrir Claude Code</h4>
+        <div class="code-wrap">
+          <pre><span class="comment"># Crear carpeta del proyecto</span>
+<span class="cmd">mkdir epp-digital</span>
+<span class="cmd">cd epp-digital</span>
+
+<span class="comment"># Abrir Claude Code en esa carpeta</span>
+<span class="cmd">claude</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>Inicializar el proyecto con Vite + React</h4>
+        <div class="code-wrap">
+          <pre><span class="comment"># En la terminal de Claude Code</span>
+<span class="cmd">npm create vite@latest . -- --template react-ts</span>
+<span class="cmd">npm install</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>Instalar todas las dependencias necesarias</h4>
+        <div class="code-wrap">
+          <pre><span class="cmd">npm install @supabase/supabase-js react-router-dom lucide-react \
+  recharts @react-pdf/renderer date-fns xlsx react-signature-canvas</span>
+
+<span class="cmd">npm install -D tailwindcss @tailwindcss/vite vite-plugin-pwa \
+  @types/react-signature-canvas</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h4>Decirle a Claude qué app construir</h4>
+        <p>En el chat de Claude Code, escribe en español natural:</p>
+        <div class="card" style="background:#f8fafc; border-style:dashed; font-style:italic; font-size:.9rem;">
+          "Crea una app React + TypeScript para gestión de EPP (Equipos de Protección Personal) para obras de construcción. La app debe tener: autenticación con Supabase, dashboard con estadísticas, módulo de entregas con firma digital y captura de foto, inventario con alertas de stock bajo, gestión de trabajadores, reportes exportables a PDF y Excel, y funcionar como PWA offline. Usa Tailwind CSS y React Router."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="icon">⚠️</span>
+    <div>Claude Code va a generar <strong>cientos de líneas de código</strong> automáticamente. No modifiques los archivos manualmente mientras Claude está trabajando — espera a que termine.</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 5 — BASE DE DATOS SUPABASE
+═══════════════════════════════════════════════ -->
+<section id="base-datos">
+  <h2><span class="num">5</span> Configurar la base de datos en Supabase</h2>
+
+  <ul class="checklist">
+    <li><input type="checkbox" id="cs1"><label for="cs1">Crear nuevo proyecto en supabase.com</label></li>
+    <li><input type="checkbox" id="cs2"><label for="cs2">Copiar la URL del proyecto (Settings → API → Project URL)</label></li>
+    <li><input type="checkbox" id="cs3"><label for="cs3">Copiar la clave anon public (Settings → API → anon public)</label></li>
+    <li><input type="checkbox" id="cs4"><label for="cs4">Crear archivo .env.local con las credenciales</label></li>
+    <li><input type="checkbox" id="cs5"><label for="cs5">Ejecutar el schema.sql en SQL Editor de Supabase</label></li>
+    <li><input type="checkbox" id="cs6"><label for="cs6">Insertar tu usuario admin en la tabla usuarios</label></li>
+  </ul>
+
+  <h3>Crear el archivo .env.local</h3>
+  <div class="code-wrap">
+    <pre><span class="comment"># .env.local — NUNCA subir a GitHub</span>
+VITE_SUPABASE_URL=https://TUPROYECTO.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJhbGciOi...tu_clave_aqui</pre>
+    <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+  </div>
+
+  <h3>Ejecutar el schema (SQL Editor → Supabase Dashboard)</h3>
+  <div class="code-wrap">
+    <pre><span class="comment">-- Tablas principales del sistema</span>
+<span class="cmd">create table if not exists public.usuarios (
+  id         uuid primary key references auth.users(id),
+  nombre     text not null,
+  email      text not null unique,
+  rol        text not null check (rol in ('admin','supervisor','almacenero'))
+);</span>
+
+<span class="comment">-- Ver schema.sql completo en el repositorio del proyecto</span></pre>
+    <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+  </div>
+
+  <h3>Insertar usuario admin</h3>
+  <div class="code-wrap">
+    <pre><span class="comment">-- Ejecutar DESPUÉS de crear el usuario en Supabase Auth</span>
+<span class="cmd">insert into public.usuarios (id, nombre, email, rol)
+values (
+  (select id from auth.users where email = 'tu@email.com'),
+  'Tu Nombre Completo',
+  'tu@email.com',
+  'admin'
+);</span></pre>
+    <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+  </div>
+
+  <div class="callout info">
+    <span class="icon">🔑</span>
+    <div>Las tablas del sistema: <strong>usuarios</strong>, <strong>trabajadores</strong>, <strong>epp_catalogo</strong>, <strong>inventario</strong>, <strong>entregas</strong>, <strong>entrega_detalle</strong>, <strong>ordenes_reposicion</strong>, <strong>movimientos_inventario</strong>. El schema.sql las crea todas con RLS (Row Level Security) activado.</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 6 — DESARROLLO LOCAL
+═══════════════════════════════════════════════ -->
+<section id="desarrollo">
+  <h2><span class="num">6</span> Correr el proyecto en tu computadora</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>Iniciar el servidor de desarrollo</h4>
+        <div class="code-wrap">
+          <pre><span class="cmd">npm run dev</span>
+<span class="comment"># La app abre en http://localhost:5173</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>Compilar para producción</h4>
+        <div class="code-wrap">
+          <pre><span class="cmd">npm run build</span>
+<span class="comment"># Genera la carpeta dist/ lista para desplegar</span>
+<span class="comment"># No debe haber errores TypeScript ni de Workbox</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>Previsualizar el build de producción</h4>
+        <div class="code-wrap">
+          <pre><span class="cmd">npm run preview</span>
+<span class="comment"># Sirve la carpeta dist en http://localhost:4173</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Comandos útiles de Claude Code durante desarrollo</h3>
+  <div class="table-wrap">
+    <table class="std">
+      <tr><th>Lo que le dices a Claude</th><th>Lo que hace</th></tr>
+      <tr><td>"Agrega validación al formulario de entregas"</td><td>Modifica el componente con validación en tiempo real</td></tr>
+      <tr><td>"El build falla con error de TypeScript en supabase.ts"</td><td>Diagnostica y corrige el error automáticamente</td></tr>
+      <tr><td>"Implementa code splitting para reducir el bundle"</td><td>Convierte imports estáticos a lazy() + Suspense</td></tr>
+      <tr><td>"Crea una plantilla Excel de trabajadores"</td><td>Genera el archivo con XLSX y columnas formateadas</td></tr>
+      <tr><td>"Despliega a producción"</td><td>Ejecuta <code>vercel --prod</code> con confirmación previa</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 7 — DESPLIEGUE EN VERCEL
+═══════════════════════════════════════════════ -->
+<section id="despliegue">
+  <h2><span class="num">7</span> Desplegar en Vercel</h2>
+
+  <ul class="checklist">
+    <li><input type="checkbox" id="cv1"><label for="cv1">Instalar Vercel CLI: <code>npm install -g vercel</code></label></li>
+    <li><input type="checkbox" id="cv2"><label for="cv2">Iniciar sesión: <code>vercel login</code></label></li>
+    <li><input type="checkbox" id="cv3"><label for="cv3">Vincular proyecto: <code>vercel link</code></label></li>
+    <li><input type="checkbox" id="cv4"><label for="cv4">Deploy preview: <code>vercel</code></label></li>
+    <li><input type="checkbox" id="cv5"><label for="cv5">Deploy producción: <code>vercel --prod</code></label></li>
+    <li><input type="checkbox" id="cv6"><label for="cv6">Verificar que la URL de producción abre correctamente</label></li>
+  </ul>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>Login y vinculación del proyecto</h4>
+        <div class="code-wrap">
+          <pre><span class="cmd">vercel login</span>
+<span class="comment"># Se abre el navegador para autenticarse</span>
+
+<span class="cmd">vercel link</span>
+<span class="comment"># Vincula el proyecto con tu cuenta de Vercel</span>
+<span class="comment"># Crea el archivo .vercel/project.json</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>Deploy preview (para probar)</h4>
+        <div class="code-wrap">
+          <pre><span class="cmd">vercel</span>
+<span class="comment"># Crea una URL de preview: https://proyecto-abc123.vercel.app</span>
+<span class="comment"># No afecta producción — perfecta para probar cambios</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>Deploy a producción (URL real)</h4>
+        <div class="code-wrap">
+          <pre><span class="cmd">vercel --prod</span>
+<span class="comment"># Despliega a: https://epp-digital.vercel.app</span>
+<span class="comment"># Esta es la URL que ven los usuarios reales</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <span class="icon">🚀</span>
+    <div>Cada deploy a producción toma <strong>menos de 30 segundos</strong>. Vercel compila el proyecto en sus servidores y lo distribuye globalmente. La primera compilación puede tomar 2-3 minutos.</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 8 — USO DE LA APP
+═══════════════════════════════════════════════ -->
+<section id="uso">
+  <h2><span class="num">8</span> Cómo usar la aplicación</h2>
+
+  <h3>Flujo completo de una entrega EPP</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>Iniciar sesión</h4>
+        <p>Ir a la URL de producción → ingresar correo y contraseña → el sistema redirige al Dashboard según el rol.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>Dashboard — vista general</h4>
+        <p>Se muestran: entregas del día, entregas de la semana, trabajadores activos, items bajo stock mínimo, órdenes pendientes de reposición, y gráfico de entregas de los últimos 7 días.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>Nueva entrega</h4>
+        <p>Entregas → "+ Nueva entrega" → buscar trabajador por DNI o nombre → seleccionar EPPs y cantidades → capturar foto del trabajador → obtener firma digital → guardar. Se genera folio automático EPP-2026-00001.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h4>Ver historial</h4>
+        <p>En Entregas → lista de todas las entregas con estado (pendiente / firmado / anulado), fecha, folio y trabajador. Se puede filtrar y buscar.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h4>Generar reporte SUNAFIL</h4>
+        <p>Reportes → seleccionar rango de fechas → "Generar PDF". El PDF incluye todas las entregas firmadas en formato válido para inspección.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Roles y permisos</h3>
+  <div class="table-wrap">
+    <table class="std">
+      <tr><th>Módulo</th><th>Admin</th><th>Supervisor</th><th>Almacenero</th></tr>
+      <tr><td>Dashboard</td><td>✅</td><td>✅</td><td>✅</td></tr>
+      <tr><td>Nueva entrega</td><td>✅</td><td>✅</td><td>✅</td></tr>
+      <tr><td>Ver entregas</td><td>✅</td><td>✅</td><td>✅</td></tr>
+      <tr><td>Inventario</td><td>✅</td><td>✅</td><td>✅</td></tr>
+      <tr><td>Trabajadores</td><td>✅</td><td>✅</td><td>❌</td></tr>
+      <tr><td>Reportes SUNAFIL</td><td>✅</td><td>✅</td><td>❌</td></tr>
+      <tr><td>Órdenes reposición</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 9 — IMPORTAR EXCEL
+═══════════════════════════════════════════════ -->
+<section id="excel">
+  <h2><span class="num">9</span> Importar datos desde Excel</h2>
+
+  <div class="callout info">
+    <span class="icon">📊</span>
+    <div>La app incluye plantillas Excel listas para descargar en la carpeta <code>docs/</code> del repositorio: <code>plantilla_trabajadores.xlsx</code> y <code>plantilla_inventario_epp.xlsx</code>.</div>
+  </div>
+
+  <h3>Plantilla de Trabajadores</h3>
+  <div class="table-wrap">
+    <table class="std">
+      <tr><th>Columna</th><th>Tipo</th><th>Ejemplo</th><th>Requerido</th></tr>
+      <tr><td>dni</td><td>Texto (8 dígitos)</td><td>12345678</td><td>✅</td></tr>
+      <tr><td>nombres</td><td>Texto</td><td>Carlos Alberto</td><td>✅</td></tr>
+      <tr><td>apellidos</td><td>Texto</td><td>García López</td><td>✅</td></tr>
+      <tr><td>cargo</td><td>Texto</td><td>Operario</td><td>✅</td></tr>
+      <tr><td>area_nombre</td><td>Texto</td><td>Operaciones</td><td>✅</td></tr>
+      <tr><td>fecha_ingreso</td><td>Fecha (DD/MM/AAAA)</td><td>15/03/2024</td><td>No</td></tr>
+      <tr><td>activo</td><td>SI / NO</td><td>SI</td><td>No (default: SI)</td></tr>
+    </table>
+  </div>
+
+  <h3>Plantilla de Inventario EPP</h3>
+  <div class="table-wrap">
+    <table class="std">
+      <tr><th>Columna</th><th>Tipo</th><th>Ejemplo</th></tr>
+      <tr><td>codigo_epp</td><td>Texto</td><td>CSC-I</td></tr>
+      <tr><td>nombre</td><td>Texto</td><td>Casco de seguridad industrial</td></tr>
+      <tr><td>stock_actual</td><td>Número entero</td><td>50</td></tr>
+      <tr><td>stock_minimo</td><td>Número entero</td><td>10</td></tr>
+      <tr><td>stock_maximo</td><td>Número entero</td><td>100</td></tr>
+      <tr><td>vida_util_dias</td><td>Número entero</td><td>1825</td></tr>
+    </table>
+  </div>
+
+  <h3>Cómo importar (proceso manual vía SQL)</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>Preparar el archivo Excel</h4>
+        <p>Llenar la plantilla con los datos reales. Respetar los tipos de datos y los valores exactos de las columnas (área debe coincidir con las áreas ya creadas).</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>Convertir a SQL con Claude</h4>
+        <div class="card" style="background:#f8fafc; border-style:dashed; font-style:italic; font-size:.9rem;">
+          "Tengo este Excel con trabajadores [pegar datos]. Conviértelo en sentencias INSERT para PostgreSQL usando la tabla trabajadores del schema."
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>Ejecutar en Supabase SQL Editor</h4>
+        <p>Pegar el SQL generado en Supabase Dashboard → SQL Editor → Run.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 10 — MANUAL ALMACENERO
+═══════════════════════════════════════════════ -->
+<section id="manual">
+  <h2><span class="num">10</span> Manual del almacenero</h2>
+
+  <div class="role-card">
+    <div class="role-header">
+      <div class="role-icon">📦</div>
+      <div>
+        <h3>Rol: Almacenero</h3>
+        <p style="font-size:.85rem;color:#94a3b8;margin:0">Acceso a: Dashboard, Entregas, Inventario</p>
+      </div>
+    </div>
+    <div class="role-body">
+      <h4>Tareas principales del día</h4>
+      <ul>
+        <li>🌅 <strong>Al inicio del turno:</strong> revisar el Dashboard → verificar que no hay items con stock bajo (badge rojo)</li>
+        <li>📋 <strong>Antes de cada entrega:</strong> verificar stock disponible en Inventario para los EPPs a entregar</li>
+        <li>✍️ <strong>Durante la entrega:</strong> registrar en la app, capturar foto del trabajador, obtener firma digital</li>
+        <li>📊 <strong>Al cierre:</strong> revisar si el sistema generó órdenes de reposición automáticas</li>
+      </ul>
+
+      <h4 style="margin-top:1rem">Paso a paso: registrar una entrega</h4>
+      <ol style="padding-left:1.5rem">
+        <li>Ir al módulo <strong>Entregas</strong> en el menú lateral</li>
+        <li>Hacer clic en <strong>+ Nueva entrega</strong></li>
+        <li>Buscar al trabajador por DNI o nombre</li>
+        <li>Seleccionar los EPPs a entregar y sus cantidades</li>
+        <li>Si el EPP tiene tallas (guantes, zapatos, chaleco): seleccionar la talla correspondiente</li>
+        <li>Capturar la <strong>foto</strong> del trabajador con la cámara del dispositivo</li>
+        <li>Pedir al trabajador que <strong>firme</strong> en el área habilitada con el dedo o stylus</li>
+        <li>Hacer clic en <strong>Confirmar entrega</strong></li>
+        <li>El sistema genera automáticamente el folio EPP-AAAA-NNNNN y descuenta el stock</li>
+      </ol>
+
+      <h4 style="margin-top:1rem">¿Qué hacer si el stock llega al mínimo?</h4>
+      <ul>
+        <li>El Dashboard mostrará un badge rojo en "STOCK BAJO"</li>
+        <li>El sistema genera automáticamente una <strong>Orden de Reposición</strong></li>
+        <li>El supervisor o admin recibirá la notificación en el módulo de Órdenes</li>
+        <li>El almacenero <strong>no necesita hacer nada</strong> — el proceso es automático</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <span class="icon">📱</span>
+    <div>La app funciona como <strong>PWA (Progressive Web App)</strong>. En el celular, cuando abres la URL de producción, el navegador ofrece "Agregar a la pantalla de inicio" — así funciona como una app nativa sin ir a la App Store.</div>
+  </div>
+
+  <div class="callout warn">
+    <span class="icon">⚠️</span>
+    <div>Nunca compartas tu contraseña. Si crees que tu cuenta fue comprometida, contáctate con el administrador del sistema para que restablezca tu acceso desde Supabase Dashboard.</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 11 — COSTOS Y MODELO DE NEGOCIO
+═══════════════════════════════════════════════ -->
+<section id="costos">
+  <h2><span class="num">11</span> Costos y modelo de negocio</h2>
+
+  <h3>Costo de construir esta app (plan educativo / startup)</h3>
+  <div class="cost-grid">
+    <div class="cost-card free">
+      <div class="price">$0</div>
+      <div style="font-weight:700;margin:.4rem 0">GitHub</div>
+      <div class="label">Repositorio público, historial de versiones ilimitado</div>
+    </div>
+    <div class="cost-card free">
+      <div class="price">$0</div>
+      <div style="font-weight:700;margin:.4rem 0">Supabase Free</div>
+      <div class="label">500 MB DB, 50K usuarios auth, 5 GB storage</div>
+    </div>
+    <div class="cost-card free">
+      <div class="price">$0</div>
+      <div style="font-weight:700;margin:.4rem 0">Vercel Free</div>
+      <div class="label">Proyectos ilimitados, 100 GB ancho de banda/mes</div>
+    </div>
+    <div class="cost-card paid">
+      <div class="price">$20</div>
+      <div style="font-weight:700;margin:.4rem 0">Claude Pro/mes</div>
+      <div class="label">Claude Code ilimitado, proyectos sin restricciones</div>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <span class="icon">💡</span>
+    <div><strong>Costo total para construir la app:</strong> $20/mes de Claude Pro (durante el tiempo de desarrollo). Una vez construida, puedes pausar la suscripción. La app corre en producción <strong>gratis indefinidamente</strong> mientras uses los planes gratuitos.</div>
+  </div>
+
+  <h3>Modelo de negocio: vender a empresas</h3>
+  <div class="card-grid">
+    <div class="card">
+      <h4>🎯 Cliente objetivo</h4>
+      <p style="font-size:.9rem">Empresas de construcción, minería, manufactura o logística con 10–500 trabajadores que necesitan cumplir con la Ley 29783 (SUNAFIL).</p>
+    </div>
+    <div class="card">
+      <h4>💰 Precio sugerido</h4>
+      <p style="font-size:.9rem">S/ 200–500/mes por empresa según el número de trabajadores. A partir de 5 clientes, el negocio es rentable pagando Supabase Pro ($25/mes) y Vercel Pro ($20/mes).</p>
+    </div>
+    <div class="card">
+      <h4>📈 Escalabilidad</h4>
+      <p style="font-size:.9rem">El mismo código sirve a 1 o 1000 empresas. Solo necesitas un proyecto Supabase por empresa (datos aislados) o usar un esquema multi-tenant.</p>
+    </div>
+    <div class="card">
+      <h4>⚖️ Cumplimiento legal</h4>
+      <p style="font-size:.9rem">El sistema genera reportes válidos para inspección SUNAFIL, con firma digital y fotos. Esto es el principal argumento de venta.</p>
+    </div>
+  </div>
+
+  <h3>Comparativa con alternativas del mercado</h3>
+  <div class="table-wrap">
+    <table class="std">
+      <tr><th>Solución</th><th>Costo mensual</th><th>Personalización</th><th>Propietario del código</th></tr>
+      <tr><td>📄 Excel manual</td><td>$0</td><td>❌ Ninguna</td><td>N/A</td></tr>
+      <tr><td>🏪 Software genérico ERP</td><td>$200–2000</td><td>⚠️ Limitada</td><td>❌ No</td></tr>
+      <tr><td>🛠️ Desarrollo a medida (agencia)</td><td>$500–5000</td><td>✅ Total</td><td>✅ Sí</td></tr>
+      <tr><td>🤖 <strong>EPP Digital (Claude Code)</strong></td><td><strong>$20</strong></td><td>✅ Total</td><td>✅ Sí</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 12 — SOLUCIÓN DE PROBLEMAS
+═══════════════════════════════════════════════ -->
+<section id="problemas">
+  <h2><span class="num">12</span> Solución de problemas comunes</h2>
+
+  <div class="card">
+    <h4>❌ Error: "Property 'env' does not exist on type 'ImportMeta'"</h4>
+    <p style="font-size:.9rem"><strong>Causa:</strong> Falta el archivo de tipos de Vite.</p>
+    <p style="font-size:.9rem"><strong>Solución:</strong> Crear <code>src/vite-env.d.ts</code> con:</p>
+    <div class="code-wrap">
+      <pre><span class="comment">/// &lt;reference types="vite/client" /&gt;</span></pre>
+      <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>❌ Workbox: "assets/index.js exceeds the size limit of 2MB"</h4>
+    <p style="font-size:.9rem"><strong>Causa:</strong> Todas las librerías están en un solo archivo JS gigante.</p>
+    <p style="font-size:.9rem"><strong>Solución:</strong> Code splitting en <code>vite.config.ts</code>:</p>
+    <div class="code-wrap">
+      <pre><span class="cmd">build: {
+  rollupOptions: {
+    output: {
+      manualChunks: {
+        'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+        'vendor-pdf': ['@react-pdf/renderer'],
+        'vendor-xlsx': ['xlsx'],
+        'vendor-charts': ['recharts'],
+      }
+    }
+  }
+}</span></pre>
+      <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>❌ Login dice "Ingresando..." pero nunca entra</h4>
+    <p style="font-size:.9rem"><strong>Causa A:</strong> Las variables VITE_SUPABASE_URL o VITE_SUPABASE_ANON_KEY son incorrectas en <code>.env.local</code>.</p>
+    <p style="font-size:.9rem"><strong>Causa B:</strong> El usuario existe en Supabase Auth pero NO en la tabla <code>public.usuarios</code>.</p>
+    <p style="font-size:.9rem"><strong>Solución B:</strong> Ejecutar en SQL Editor:</p>
+    <div class="code-wrap">
+      <pre><span class="cmd">insert into public.usuarios (id, nombre, email, rol)
+values (
+  (select id from auth.users where email = 'tu@email.com'),
+  'Tu Nombre', 'tu@email.com', 'admin'
+);</span></pre>
+      <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>❌ Dashboard muestra todo en 0 aunque hay datos</h4>
+    <p style="font-size:.9rem"><strong>Causa:</strong> El schema SQL no fue ejecutado — las tablas no existen en Supabase.</p>
+    <p style="font-size:.9rem"><strong>Solución:</strong> Ir a Supabase Dashboard → SQL Editor → pegar y ejecutar el archivo <code>schema.sql</code> completo del repositorio.</p>
+  </div>
+</section>
+
+</div><!-- /container -->
+
+<footer>
+  <p>Guía EPP Digital — Curso de <strong>Procesos de Distribución</strong></p>
+  <p style="margin-top:.4rem">Construido con React + TypeScript · Supabase · Vercel · <strong>Claude Code</strong></p>
+  <p style="margin-top:.4rem;font-size:.8rem;color:#475569">Esta app es un ejemplo educativo de desarrollo con IA. El código fuente es de libre uso.</p>
+</footer>
+
+<script>
+// ── COPY BUTTONS ──
+function copyCode(btn) {
+  const pre = btn.previousElementSibling;
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ── CHECKBOXES + PROGRESS ──
+const allCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+const fill = document.getElementById('progress-fill');
+const count = document.getElementById('progress-count');
+const total = document.getElementById('progress-total');
+
+total.textContent = allCheckboxes.length;
+
+// Restore from localStorage
+allCheckboxes.forEach(cb => {
+  const saved = localStorage.getItem('epp-check-' + cb.id);
+  if (saved === 'true') { cb.checked = true; cb.closest('li').classList.add('done'); }
+  cb.addEventListener('change', () => {
+    localStorage.setItem('epp-check-' + cb.id, cb.checked);
+    cb.closest('li').classList.toggle('done', cb.checked);
+    updateProgress();
+  });
+});
+
+function updateProgress() {
+  const done = document.querySelectorAll('input[type="checkbox"]:checked').length;
+  const pct = allCheckboxes.length ? (done / allCheckboxes.length * 100) : 0;
+  fill.style.width = pct + '%';
+  count.textContent = done;
+}
+updateProgress();
+</script>
+</body>
+</html>
